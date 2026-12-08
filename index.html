@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Numbers Game</title>
+<meta name="claude:search" content="A life clock calculator that squeezes an average US lifespan into a single 24-hour day. Enter a birthdate and sex to see what time of day it is in your life, shown on a glowing 24-hour dial whose sky changes from night to dawn to dusk. Moody late-night palette with a big serif clock time. Also known as a life-in-a-day clock or lifespan clock.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wistful, late-night, quietly hopeful; few words, lots of air.
+   IDEA: a 24-hour clock face that stands in for a whole life.
+   PICTURE: a large dial whose inner sky shows the light of your hour, a hand and a sun or moon at your time.
+   COLOUR and TYPE: deep plum night ground, warm parchment ink, sunrise coral accent, lavender support; DM Serif Display + Karla.
+   LAYOUT: title, then dial beside the inputs and live result; stacks to title, dial, controls on phones. */
+:root{color-scheme:dark;--bg:#1a1426;--bg2:#241b35;--ink:#f3ece2;--dim:#b8adc4;--line:#3a2f4f;--acc:#ff9b7f;--lav:#b9a7e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"DM Serif Display",Georgia,serif;font-weight:400}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-bottom:0}
+header h1{font-size:clamp(40px,6vw,64px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;color:var(--dim);font-size:17px;max-width:60ch}
+</style>
+<header class="band"><div class="wrap">
+  <h1>The Numbers Game</h1>
+  <p>Squeeze a whole American lifespan into one 24-hour day. Where are you on the clock?</p>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.dialbox{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1}
+.dialbox svg{width:100%;height:100%;display:block;overflow:visible}
+#hand,#orb{transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.panel{display:flex;flex-direction:column;gap:22px}
+form{display:grid;gap:16px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px}
+label,.lbl{display:block;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--dim)}
+input[type=date]{width:100%;font:16px Karla,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:48px;color-scheme:dark}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{margin:0;display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:500;cursor:pointer;text-align:center;padding:4px 6px;line-height:1.2}
+.seg input:checked+label{background:var(--acc);border-color:var(--acc);color:#2a1620;font-weight:700}
+.seg input:focus-visible+label{outline:2px solid var(--acc);outline-offset:2px}
+.note{font-size:13px;color:var(--dim);margin:0}
+.result .when{font-size:15px;color:var(--dim);margin:0}
+.big{font-size:clamp(56px,9vw,92px);line-height:1;margin:4px 0 6px;white-space:nowrap}
+.big small{font-size:.38em;color:var(--acc);margin-left:.15em}
+.phrase{font-size:20px;margin:0 0 14px;font-family:"DM Serif Display",Georgia,serif;font-style:italic;color:var(--lav)}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--lav),var(--acc));transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.facts li{border-top:1px solid var(--line);padding-top:8px;font-size:13px;color:var(--dim)}
+.facts b{display:block;font-size:20px;color:var(--ink);font-weight:700;white-space:nowrap}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+button{font:700 15px Karla,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+#msg{font-size:14px;color:var(--acc);min-height:1.2em}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.dialbox{max-width:420px}}
+@media(max-width:420px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.seg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band"><div class="wrap main">
+  <div class="dialbox" aria-hidden="true">
+    <svg id="dial" viewBox="-210 -210 420 420">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop id="s1" offset="0" stop-color="#0b0a1f"/>
+          <stop id="s2" offset="1" stop-color="#1d1840"/>
+        </linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#ffc98a"/><stop offset="1" stop-color="#ffc98a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="moonglow"><stop offset="0" stop-color="#f3ece2"/><stop offset=".4" stop-color="#d9d0ec"/><stop offset="1" stop-color="#b9a7e6" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle r="205" fill="#120d1c"/>
+      <circle r="196" fill="none" stroke="#3a2f4f" stroke-width="2"/>
+      <circle r="160" fill="url(#sky)" style="transition:all 1s"/>
+      <g id="stars"></g>
+      <path d="M-160 40 Q-90 10 -30 34 T90 26 T160 44 L160 60 A160 160 0 0 1 -160 60Z" fill="#120d1c" opacity=".55"/>
+      <g id="ticks"></g>
+      <g id="orb"><circle id="orbglow" cy="-128" r="26" fill="url(#glow)"/><circle id="orbcore" cy="-128" r="9" fill="#fff6d8"/></g>
+      <g id="hand"><line y1="16" y2="-150" stroke="#f3ece2" stroke-width="4" stroke-linecap="round"/></g>
+      <circle r="9" fill="#ff9b7f"/><circle r="3" fill="#120d1c"/>
+    </svg>
+  </div>
+
+  <div class="panel">
+    <form id="f" novalidate>
+      <div>
+        <label for="bd">Your birthdate</label>
+        <input type="date" id="bd" required>
+      </div>
+      <div>
+        <span class="lbl" id="sexl">Sex</span>
+        <div class="seg" role="radiogroup" aria-labelledby="sexl">
+          <input type="radio" name="sex" id="sm" value="m" checked><label for="sm">Male</label>
+          <input type="radio" name="sex" id="sf" value="f"><label for="sf">Female</label>
+          <input type="radio" name="sex" id="sx" value="x"><label for="sx">Prefer not to say</label>
+        </div>
+      </div>
+      <p class="note" id="sample">Showing a sample birthdate. Enter yours and the clock updates.</p>
+    </form>
+
+    <section class="result" aria-live="polite">
+      <p class="when" id="when">If your life were one day, it would be</p>
+      <div class="big" id="time">--:--</div>
+      <p class="phrase" id="phrase"></p>
+      <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+      <ul class="facts">
+        <li><b id="fAge">–</b>years old</li>
+        <li><b id="fPct">–</b>of the day gone</li>
+        <li><b id="fLeft">–</b>left on the clock</li>
+      </ul>
+      <div class="row"><button type="button" id="copy">Copy my time</button><span id="msg"></span></div>
+    </section>
+  </div>
+</div></main>
+
+<style>
+.how{border-top:1px solid var(--line)}
+.how .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.how h2{font-size:32px;line-height:1.05;margin:0 0 12px}
+.how p{margin:0 0 12px;color:var(--dim);max-width:62ch}
+.how p b{color:var(--ink)}
+.eq{font-family:"DM Serif Display",Georgia,serif;font-size:22px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--dim);font-weight:500}
+@media(max-width:820px){.how .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band how"><div class="wrap">
+  <div>
+    <h2>How the clock works</h2>
+    <div class="eq">your age ÷ life expectancy × 24 hours</div>
+    <p>Your exact age, down to the day, is divided by the average life expectancy at birth for your sex. That fraction of a 24-hour day is your time. Life starts at midnight, and the average life ends at the next midnight.</p>
+    <p id="scale"></p>
+    <p>It's a numbers game, not a forecast. Averages say nothing about any one person, and for most of us it's still earlier than it feels.</p>
+  </div>
+  <div>
+    <h2>The averages</h2>
+    <table>
+      <thead><tr><th>Group</th><th>Life expectancy at birth</th></tr></thead>
+      <tbody>
+        <tr><td>Male</td><td>76.5 years</td></tr>
+        <tr><td>Female</td><td>81.4 years</td></tr>
+        <tr><td>Prefer not to say (all people)</td><td>79.0 years</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:14px;font-size:14px">Source: <a href="https://www.cdc.gov/nchs/fastats/life-expectancy.htm">CDC National Center for Health Statistics, Mortality in the United States, 2024</a>. Assumes a US resident.</p>
+  </div>
+</div></section>
+
+<style>
+footer{padding-top:0;color:var(--dim);font-size:13px}
+</style>
+<footer class="band"><div class="wrap">Made for playing the numbers game. Nothing you enter leaves your browser.</div></footer>
+
+<script>
+{
+const LE={m:76.5,f:81.4,x:79.0};
+const NAMES={m:'an average US man',f:'an average US woman',x:'the average American'};
+const YEAR=365.2425*864e5;
+const $=id=>document.getElementById(id);
+const bd=$('bd'),form=$('f');
+const SAMPLE='1996-03-14';
+
+/* today as local YYYY-MM-DD */
+const now=new Date();
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+bd.max=todayStr;bd.min='1900-01-01';
+
+/* dial ticks: 24 hour marks, labels every 6 */
+const ticks=[];
+for(let h=0;h<24;h++){
+  const a=h/24*Math.PI*2,s=Math.sin(a),c=-Math.cos(a);
+  const major=h%6===0,r1=major?168:174,r2=186;
+  ticks.push(`<line x1="${(s*r1).toFixed(1)}" y1="${(c*r1).toFixed(1)}" x2="${(s*r2).toFixed(1)}" y2="${(c*r2).toFixed(1)}" stroke="${major?'#f3ece2':'#6b5d82'}" stroke-width="${major?3:2}" stroke-linecap="round"/>`);
+}
+const lab=[[0,'Midnight'],[6,'6 AM'],[12,'Noon'],[18,'6 PM']];
+lab.forEach(([h,t])=>{
+  const a=h/24*Math.PI*2,r=140,x=Math.sin(a)*r,y=-Math.cos(a)*r;
+  ticks.push(`<text x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" font-family="Karla,sans-serif" font-weight="700" font-size="17" fill="#f3ece2" paint-order="stroke" stroke="#120d1c" stroke-width="4" stroke-opacity=".55">${t}</text>`);
+});
+$('ticks').innerHTML=ticks.join('');
+
+/* fixed starfield */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const st=[];for(let i=0;i<46;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*150;st.push(`<circle cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r="${(rnd()*1.3+.4).toFixed(2)}" fill="#fff"/>`)}
+$('stars').innerHTML=st.join('');
+
+/* sky colours by hour */
+const SKY=[[0,'#0b0a1f','#1d1840'],[4.5,'#1c1840','#3b2a5c'],[6,'#3d3a78','#f0a08a'],[7.5,'#6fa3d8','#f8d3a6'],[12,'#3f8ad6','#bfe3f7'],[16,'#4f7cc0','#f1cfa0'],[18.5,'#4a3b78','#f08a62'],[20,'#241c4a','#7a4a78'],[21.5,'#120f2c','#2c2150'],[24,'#0b0a1f','#1d1840']];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>'#'+hex(a).map((v,i)=>pad(Math.round(v+(hex(b)[i]-v)*t).toString(16))).join('');
+function sky(h){
+  for(let i=0;i<SKY.length-1;i++){const[a,t1,b1]=SKY[i],[b,t2,b2]=SKY[i+1];if(h>=a&&h<=b){const t=(h-a)/(b-a);return[mix(t1,t2,t),mix(b1,b2,t)]}}
+  return[SKY[0][1],SKY[0][2]];
+}
+
+function phrase(h){
+  if(h<4.5)return'The small hours. Still dreaming.';
+  if(h<6)return'Before dawn. The sky is just starting to change.';
+  if(h<7.5)return'Sunrise. Your day is just getting going.';
+  if(h<10)return'Early morning. Plenty of day ahead.';
+  if(h<11.5)return'Late morning. Coffee is still warm.';
+  if(h<13)return'Around noon. The sun is at its highest.';
+  if(h<16)return'Afternoon. Long, bright and unhurried.';
+  if(h<18.5)return'Golden hour. The best light of the day.';
+  if(h<20.5)return'Evening. The sky is putting on a show.';
+  return'Late night. The quiet, starry part.';
+}
+const clock=h=>{
+  const tot=Math.floor(h*3600),hh=Math.floor(tot/3600)%24,mm=Math.floor(tot%3600/60);
+  const ap=hh<12?'AM':'PM',h12=hh%12||12;
+  return{txt:`${h12}:${pad(mm)}`,ap};
+};
+const dur=h=>{const m=Math.round(h*60),H=Math.floor(m/60),M=m%60;return H?`${H}h ${pad(M)}m`:`${M}m`};
+
+let last='';
+let turns=0,prevDeg=0;
+function render(){
+  const sex=form.sex.value,le=LE[sex];
+  const v=bd.value;
+  $('scale').innerHTML=`At ${le} years, <b>each minute on the clock is about ${(le*365.2425/1440).toFixed(1)} real days</b>, and each hour is about ${(le/24*12).toFixed(1)} months.`;
+  $('sample').style.display=v===SAMPLE&&!stored?'block':'none';
+  $('msg').textContent='';
+  if(!v){showErr('Pick a birthdate to start the clock.');return}
+  const [y,mo,d]=v.split('-').map(Number);
+  const birth=new Date(y,mo-1,d);
+  const age=(Date.now()-birth)/YEAR;
+  if(isNaN(age)||y<1900){showErr('That date doesn’t look right.');return}
+  if(age<0){showErr('That birthday hasn’t happened yet. The clock hasn’t started.');return}
+  const frac=age/le,hRaw=frac*24;
+  const over=hRaw>=24,h=over?24:hRaw;
+  const{txt,ap}=over?{txt:'12:00',ap:'AM'}:clock(h);
+  $('when').textContent=over?'Your day has rolled past midnight':'If your life were one day, it would be';
+  $('time').innerHTML=`${txt}<small>${ap}</small>`;
+  $('phrase').textContent=over?`Bonus time: you’re ${dur(hRaw-24)} into tomorrow. Enjoy every minute.`:phrase(h);
+  $('bar').style.width=Math.min(100,frac*100).toFixed(2)+'%';
+  $('fAge').textContent=age.toFixed(1);
+  $('fPct').textContent=(frac*100).toFixed(1)+'%';
+  $('fLeft').textContent=over?'Bonus':dur(24-h);
+  const deg=(hRaw%24)/24*360+(over?360:0);
+  /* keep the hand sweeping clockwise */
+  let target=deg;while(target<prevDeg-180)target+=360;prevDeg=target;
+  $('hand').style.transform=`rotate(${target}deg)`;
+  $('orb').style.transform=`rotate(${target}deg)`;
+  const hh=hRaw%24,[top,bot]=sky(over?hh:h);
+  $('s1').setAttribute('stop-color',top);$('s2').setAttribute('stop-color',bot);
+  const day=hh>=6&&hh<19.5;
+  $('orbglow').setAttribute('fill',day?'url(#glow)':'url(#moonglow)');
+  $('orbcore').setAttribute('fill',day?'#fff6d8':'#f3ece2');
+  $('stars').style.opacity=hh<5.5||hh>20?1:hh<7?(7-hh)/1.5:hh>18.5?(hh-18.5)/1.5:0;
+  last=over?`My life clock has passed midnight: ${dur(hRaw-24)} of bonus time.`:`If my life were one 24-hour day, it would be ${txt} ${ap}. ${phrase(h)}`;
+  try{localStorage.setItem('tng',JSON.stringify({bd:v,sex}))}catch(e){}
+}
+function showErr(t){
+  $('when').textContent=t;$('time').innerHTML='--:--';$('phrase').textContent='';
+  $('bar').style.width='0';['fAge','fPct','fLeft'].forEach(i=>$(i).textContent='–');last='';
+}
+
+let stored=null;
+try{stored=JSON.parse(localStorage.getItem('tng')||'null')}catch(e){}
+if(stored&&stored.bd){bd.value=stored.bd;const r=form.querySelector(`input[value="${stored.sex}"]`);if(r)r.checked=true}
+else bd.value=SAMPLE;
+
+bd.addEventListener('input',()=>{stored=stored||{};render()});
+form.addEventListener('change',render);
+form.addEventListener('submit',e=>{e.preventDefault();render()});
+$('copy').addEventListener('click',async()=>{
+  if(!last){$('msg').textContent='Nothing to copy yet.';return}
+  try{await navigator.clipboard.writeText(last);$('msg').textContent='Copied.'}
+  catch(e){$('msg').textContent=last}
+});
+requestAnimationFrame(render);
+}
+</script>
+</body>
+</html>
