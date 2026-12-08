@@ -97,6 +97,7 @@
     $("fPct").textContent = (frac * 100).toFixed(1) + "%";
     $("fLeft").textContent = over ? "Bonus" : dur(24 - h);
     months(age, le);
+    people(age, le, sex);
     const hc = over ? 0 : h % 12;
     turn("hourHand", (hc / 12) * 360);
     turn("minHand", (hc % 1) * 360);
@@ -121,7 +122,41 @@
     $("weeksNote").textContent = txt;
     $("grid").setAttribute("aria-label", txt);
   }
+  const WHO = [
+    "Family",
+    "Friends",
+    "Partner",
+    "Children",
+    "Coworkers",
+    "Alone",
+  ];
+  /* total hours between ages a and b; ages past 80 reuse the age-80 average, before 15 count as zero */
+  const hoursBetween = (perDay, a, b) => {
+    let t = 0;
+    for (let y = Math.max(15, Math.floor(a)); y < b; y++) {
+      const span = Math.min(b, y + 1) - Math.max(a, y);
+      if (span > 0) t += perDay[Math.min(y, 80) - 15] * span * 365.2425;
+    }
+    return t;
+  };
+  const span = (hrs) => {
+    const d = hrs / 24;
+    return d >= 730
+      ? `${(d / 365.2425).toFixed(1)} years`
+      : `${Math.round(d)} days`;
+  };
+  function people(age, le, sex) {
+    $("people").innerHTML = PEOPLE[sex]
+      .map((perDay, i) => {
+        const done = hoursBetween(perDay, 0, Math.min(age, le)),
+          left = hoursBetween(perDay, Math.min(age, le), le),
+          pct = done + left ? (done / (done + left)) * 100 : 0;
+        return `<li><span class="who">${WHO[i]}</span><span class="pbar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="pnum"><b>${Math.round(pct)}%</b> behind you, about ${span(left)} left</span></li>`;
+      })
+      .join("");
+  }
   function showErr(t) {
+    $("people").innerHTML = "";
     $("grid").innerHTML = "";
     $("weeksNote").textContent = NOTE;
     $("when").textContent = t;

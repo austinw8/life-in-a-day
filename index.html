@@ -55,7 +55,15 @@
 
         <div class="panel">
           <form id="f" novalidate>
-            <button type="button" class="help" id="helpBtn" aria-label="How the clock works" aria-haspopup="dialog">?</button>
+            <button
+              type="button"
+              class="help"
+              id="helpBtn"
+              aria-label="How the clock works"
+              aria-haspopup="dialog"
+            >
+              ?
+            </button>
             <div>
               <label for="bd">Your birthdate</label>
               <input type="date" id="bd" required />
@@ -102,13 +110,35 @@
     <section class="band weeks">
       <div class="wrap">
         <h2>Your life in months</h2>
-        <p id="weeksNote">One square per month, one row per year, one block per decade.</p>
+        <p id="weeksNote">
+          One square per month, one row per year, one block per decade.
+        </p>
         <div class="grid" id="grid" role="img" aria-label="Months lived"></div>
       </div>
     </section>
 
+    <section class="band weeks">
+      <div class="wrap">
+        <h2>Your time with people</h2>
+        <p>How the average person's waking hours are shared, from age 15 on.</p>
+        <p class="takeaway" id="takeaway"></p>
+        <ul class="people" id="people"></ul>
+        <p class="src">
+          Time left is counted as full 24-hour days. Based on the
+          <a
+            href="https://ourworldindata.org/grapher/time-spent-with-relationships-by-age-us"
+            target="_blank"
+            rel="noopener"
+            >American Time Use Survey, 2010 to 2024, via Our World in Data</a
+          >.
+        </p>
+      </div>
+    </section>
+
     <dialog class="how" id="how" aria-labelledby="howTitle">
-      <button type="button" class="close" id="howClose" aria-label="Close">×</button>
+      <button type="button" class="close" id="howClose" aria-label="Close">
+        ×
+      </button>
       <div class="wrap">
         <div>
           <h2 id="howTitle">How the clock works</h2>
@@ -197,6 +227,7 @@
         </div>
       </div>
     </footer>
+    <script src="./people-data.js" defer></script>
     <script src="./app.js" defer></script>
   </body>
 </html>
