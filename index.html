@@ -1,107 +1,170 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Numbers Game</title>
-<meta name="claude:search" content="A life clock calculator that squeezes an average US lifespan into a single 24-hour day. Enter a birthdate and sex to see what time of day it is in your life, shown on a glowing 24-hour dial whose sky changes from night to dawn to dusk. Moody late-night palette with a big serif clock time. Also known as a life-in-a-day clock or lifespan clock.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your Life in a Day</title>
+    <meta
+      name="claude:search"
+      content="A life clock calculator that squeezes an average US lifespan into a single 24-hour day."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@100;200;300;400;600&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
 
-  <link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-
-
-<header class="band"><div class="wrap">
-  <h1>The Numbers Game</h1>
-  <p>Squeeze a whole American lifespan into one 24-hour day. Where are you on the clock?</p>
-</div></header>
-
-
-<main class="band"><div class="wrap main">
-  <div class="dialbox" aria-hidden="true">
-    <svg id="dial" viewBox="-210 -210 420 420">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop id="s1" offset="0" stop-color="#0b0a1f"/>
-          <stop id="s2" offset="1" stop-color="#1d1840"/>
-        </linearGradient>
-        <radialGradient id="glow"><stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#ffc98a"/><stop offset="1" stop-color="#ffc98a" stop-opacity="0"/></radialGradient>
-        <radialGradient id="moonglow"><stop offset="0" stop-color="#f3ece2"/><stop offset=".4" stop-color="#d9d0ec"/><stop offset="1" stop-color="#b9a7e6" stop-opacity="0"/></radialGradient>
-      </defs>
-      <circle r="205" fill="#120d1c"/>
-      <circle r="196" fill="none" stroke="#3a2f4f" stroke-width="2"/>
-      <circle r="160" fill="url(#sky)" style="transition:all 1s"/>
-      <g id="stars"></g>
-      <path d="M-160 40 Q-90 10 -30 34 T90 26 T160 44 L160 60 A160 160 0 0 1 -160 60Z" fill="#120d1c" opacity=".55"/>
-      <g id="ticks"></g>
-      <g id="orb"><circle id="orbglow" cy="-128" r="26" fill="url(#glow)"/><circle id="orbcore" cy="-128" r="9" fill="#fff6d8"/></g>
-      <g id="hand"><line y1="16" y2="-150" stroke="#f3ece2" stroke-width="4" stroke-linecap="round"/></g>
-      <circle r="9" fill="#ff9b7f"/><circle r="3" fill="#120d1c"/>
-    </svg>
-  </div>
-
-  <div class="panel">
-    <form id="f" novalidate>
-      <div>
-        <label for="bd">Your birthdate</label>
-        <input type="date" id="bd" required>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="band">
+      <div class="wrap">
+        <h1>Your Life in a Day</h1>
+        <p>Squeeze a whole lifespan into one 24-hour day.</p>
       </div>
-      <div>
-        <span class="lbl" id="sexl">Sex</span>
-        <div class="seg" role="radiogroup" aria-labelledby="sexl">
-          <input type="radio" name="sex" id="sm" value="m" checked><label for="sm">Male</label>
-          <input type="radio" name="sex" id="sf" value="f"><label for="sf">Female</label>
-          <input type="radio" name="sex" id="sx" value="x"><label for="sx">Prefer not to say</label>
+    </header>
+
+    <main class="band">
+      <div class="wrap main">
+        <div class="dialbox" aria-hidden="true">
+          <svg id="dial" viewBox="-210 -210 420 420">
+            <circle r="205" fill="#3f4144" />
+            <circle r="196" fill="none" stroke="#8a8c8f" stroke-width="2" />
+            <g id="ticks"></g>
+            <line
+              id="hourHand"
+              y1="14"
+              y2="-105"
+              stroke="#f4f4f2"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+            <line
+              id="minHand"
+              y1="20"
+              y2="-160"
+              stroke="#f4f4f2"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <circle r="9" fill="#4fc3dc" />
+            <circle r="3" fill="#3f4144" />
+          </svg>
+        </div>
+
+        <div class="panel">
+          <form id="f" novalidate>
+            <div>
+              <label for="bd">Your birthdate</label>
+              <input type="date" id="bd" required />
+            </div>
+            <div>
+              <span class="lbl" id="sexl">Sex</span>
+              <div class="seg" role="radiogroup" aria-labelledby="sexl">
+                <input
+                  type="radio"
+                  name="sex"
+                  id="sm"
+                  value="m"
+                  checked
+                /><label for="sm">Male</label>
+                <input type="radio" name="sex" id="sf" value="f" /><label
+                  for="sf"
+                  >Female</label
+                >
+                <input type="radio" name="sex" id="sx" value="x" /><label
+                  for="sx"
+                  >Prefer not to say</label
+                >
+              </div>
+            </div>
+            <p class="note" id="sample">
+              Showing a sample birthdate. Enter yours and the clock updates.
+            </p>
+          </form>
+
+          <section class="result" aria-live="polite">
+            <p class="when" id="when">If your life were one day, it would be</p>
+            <div class="big" id="time">--:--</div>
+            <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+            <ul class="facts">
+              <li><b id="fAge">–</b>years old</li>
+              <li><b id="fPct">–</b>of the day gone</li>
+              <li><b id="fLeft">–</b>left on the clock</li>
+            </ul>
+          </section>
         </div>
       </div>
-      <p class="note" id="sample">Showing a sample birthdate. Enter yours and the clock updates.</p>
-    </form>
+    </main>
 
-    <section class="result" aria-live="polite">
-      <p class="when" id="when">If your life were one day, it would be</p>
-      <div class="big" id="time">--:--</div>
-      <p class="phrase" id="phrase"></p>
-      <div class="meter" aria-hidden="true"><i id="bar"></i></div>
-      <ul class="facts">
-        <li><b id="fAge">–</b>years old</li>
-        <li><b id="fPct">–</b>of the day gone</li>
-        <li><b id="fLeft">–</b>left on the clock</li>
-      </ul>
-      <div class="row"><button type="button" id="copy">Copy my time</button><span id="msg"></span></div>
+    <section class="band how">
+      <div class="wrap">
+        <div>
+          <h2>How the clock works</h2>
+          <div class="eq">your age ÷ life expectancy × 24 hours</div>
+          <p>
+            Your exact age, down to the day, is divided by the average life
+            expectancy at birth for your sex. That fraction of a 24-hour day is
+            your time. Life starts at midnight, and the average life ends at the
+            next midnight.
+          </p>
+          <p id="scale"></p>
+        </div>
+        <div>
+          <h2>The averages</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Group</th>
+                <th>Life expectancy at birth</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Male</td>
+                <td>76.5 years</td>
+              </tr>
+              <tr>
+                <td>Female</td>
+                <td>81.4 years</td>
+              </tr>
+              <tr>
+                <td>Prefer not to say (all people)</td>
+                <td>79.0 years</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin-top: 14px; font-size: 14px">
+            Source:
+            <a
+              href="https://www.cdc.gov/nchs/fastats/life-expectancy.htm"
+              target="_blank"
+              rel="noopener"
+              >CDC National Center for Health Statistics, Mortality in the
+              United States, 2024</a
+            >.
+          </p>
+        </div>
+      </div>
     </section>
-  </div>
-</div></main>
 
-
-<section class="band how"><div class="wrap">
-  <div>
-    <h2>How the clock works</h2>
-    <div class="eq">your age ÷ life expectancy × 24 hours</div>
-    <p>Your exact age, down to the day, is divided by the average life expectancy at birth for your sex. That fraction of a 24-hour day is your time. Life starts at midnight, and the average life ends at the next midnight.</p>
-    <p id="scale"></p>
-    <p>It's a numbers game, not a forecast. Averages say nothing about any one person, and for most of us it's still earlier than it feels.</p>
-  </div>
-  <div>
-    <h2>The averages</h2>
-    <table>
-      <thead><tr><th>Group</th><th>Life expectancy at birth</th></tr></thead>
-      <tbody>
-        <tr><td>Male</td><td>76.5 years</td></tr>
-        <tr><td>Female</td><td>81.4 years</td></tr>
-        <tr><td>Prefer not to say (all people)</td><td>79.0 years</td></tr>
-      </tbody>
-    </table>
-    <p style="margin-top:14px;font-size:14px">Source: <a href="https://www.cdc.gov/nchs/fastats/life-expectancy.htm">CDC National Center for Health Statistics, Mortality in the United States, 2024</a>. Assumes a US resident.</p>
-  </div>
-</div></section>
-
-
-<footer class="band"><div class="wrap">Made for playing the numbers game. Nothing you enter leaves your browser.</div></footer>
-
-
-  <script src="./app.js" defer></script>
-</body>
+    <footer class="band">
+      <div class="wrap">
+        <h2>Where this came from</h2>
+        <p>
+          At a concert, John Mayer once asked the crowd to picture an average
+          life compressed into a single 24-hour day, then work out what time it
+          is in theirs. The idea also echoes his song "Stop This Train":
+        </p>
+        <blockquote>
+          So scared of getting older<br />I'm only good at being young<br />So I
+          play the numbers game<br />To find a way to say that<br />Life has
+          just begun
+        </blockquote>
+        <p>This clock is my take on that numbers game.</p>
+      </div>
+    </footer>
+    <script src="./app.js" defer></script>
+  </body>
 </html>
