@@ -96,6 +96,7 @@
     $("fAge").textContent = age.toFixed(1);
     $("fPct").textContent = (frac * 100).toFixed(1) + "%";
     $("fLeft").textContent = over ? "Bonus" : dur(24 - h);
+    months(age, le);
     const hc = over ? 0 : h % 12;
     turn("hourHand", (hc / 12) * 360);
     turn("minHand", (hc % 1) * 360);
@@ -103,7 +104,26 @@
       localStorage.setItem("tng", JSON.stringify({ bd: v, sex }));
     } catch (e) {}
   }
+  /* one square per month, grouped into decade blocks of 10 rows x 12; runs to life expectancy or past it if you have */
+  const NOTE = "One square per month, one row per year, one block per decade.";
+  function months(age, le) {
+    const lived = Math.floor(age * 12),
+      total = Math.max(Math.ceil(le * 12), lived + 1);
+    let html = "";
+    for (let d = 0; d * 120 < total; d++) {
+      html += `<div class="dec"><span>${d * 10}</span><div class="sq">`;
+      for (let i = d * 120; i < Math.min(total, d * 120 + 120); i++)
+        html += `<i${i < lived ? ' class="on"' : i === lived ? ' class="now"' : ""}></i>`;
+      html += "</div></div>";
+    }
+    $("grid").innerHTML = html;
+    const txt = `${lived.toLocaleString()} months lived, about ${(total - lived - 1).toLocaleString()} to go. ${NOTE}`;
+    $("weeksNote").textContent = txt;
+    $("grid").setAttribute("aria-label", txt);
+  }
   function showErr(t) {
+    $("grid").innerHTML = "";
+    $("weeksNote").textContent = NOTE;
     $("when").textContent = t;
     $("time").innerHTML = "--:--";
     $("bar").style.width = "0";
