@@ -149,5 +149,9 @@
     e.preventDefault();
     render();
   });
+  const how = $("how");
+  $("helpBtn").addEventListener("click", () => how.showModal());
+  $("howClose").addEventListener("click", () => how.close());
+  how.addEventListener("click", (e) => e.target === how && how.close()); // backdrop click
   requestAnimationFrame(render);
 }

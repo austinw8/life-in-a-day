@@ -55,6 +55,7 @@
 
         <div class="panel">
           <form id="f" novalidate>
+            <button type="button" class="help" id="helpBtn" aria-label="How the clock works" aria-haspopup="dialog">?</button>
             <div>
               <label for="bd">Your birthdate</label>
               <input type="date" id="bd" required />
@@ -106,10 +107,11 @@
       </div>
     </section>
 
-    <section class="band how">
+    <dialog class="how" id="how" aria-labelledby="howTitle">
+      <button type="button" class="close" id="howClose" aria-label="Close">×</button>
       <div class="wrap">
         <div>
-          <h2>How the clock works</h2>
+          <h2 id="howTitle">How the clock works</h2>
           <div class="eq">your age ÷ life expectancy × 24 hours</div>
           <p>
             Your exact age, down to the day, is divided by the average life
@@ -155,7 +157,7 @@
           </p>
         </div>
       </div>
-    </section>
+    </dialog>
 
     <footer class="band">
       <div class="wrap">
